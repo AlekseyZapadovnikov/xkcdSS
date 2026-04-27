@@ -1,0 +1,14 @@
+log_level: DEBUG
+grpc:
+  address: ":8080"
+  shutdown_timeout: 5s
+db:
+  address: "postgres://postgres:password@localhost:5432/postgres?sslmode=disable"
+words:
+  address: "localhost:28081"
+  timeout: 5s
+index:
+  ttl: 24h
+broker:
+  address: "nats://localhost:4222"
+  topic: "xkcd.db.updated"

@@ -1,0 +1,15 @@
+log_level: DEBUG
+words:
+  address: words:8080
+  timeout: 7s
+update:
+  address: update:8080
+  timeout: 50s
+search:
+  address: search:8082
+  timeout: 7s
+http_server:
+  address: :8080
+  timeout: 10s
+  shutdown_timeout: 5s
+  max_header_bytes: 1048576
