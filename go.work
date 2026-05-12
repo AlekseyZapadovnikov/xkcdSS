@@ -1,0 +1,9 @@
+go 1.25.0
+
+use (
+	./search-services/frontend
+	./search-services/api
+	./search-services/search
+	./search-services/update
+	./search-services/words
+)

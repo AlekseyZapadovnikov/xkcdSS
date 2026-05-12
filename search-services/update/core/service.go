@@ -44,10 +44,10 @@ func (s *Service) Drop(ctx context.Context) error {
 	defer s.lock.Unlock()
 
 	s.inProgress.Store(true)
+	defer s.inProgress.Store(false)
 	if err := s.db.Drop(ctx); err != nil {
 		return err
 	}
-	s.inProgress.Store(false)
 
 	if err := s.notifier.Publish(ctx, "drop", nil); err != nil {
 		s.log.Error("failed to publish drop event", "error", err)
@@ -175,12 +175,13 @@ func (s *Service) Update(ctx context.Context) error {
 				continue
 			}
 			s.log.Error("update error", "id", id, "err", result)
+			continue
 		}
 
 		needUpdateIndexIDs <- id
 	}
 
-	close(needUpdateIndexIDs) // не знаю как лучше его закрывать, тут или в defer, так как будто бы прям явно типо, закончили писать и тут же (рядом) закрыли
+	close(needUpdateIndexIDs)
 
 	return nil
 }
@@ -223,6 +224,7 @@ func (s *Service) updateWorker(ctx context.Context, jobs <-chan int, results cha
 
 		if err := s.db.Add(ctx, comics); err != nil {
 			results <- workerResult{id: comicsID, err: fmt.Errorf("db save ID: %d error: %w", comicsID, err)}
+			continue
 		}
 
 		results <- workerResult{id: comicsID, err: nil} // nil error means, that comics was successfully processed

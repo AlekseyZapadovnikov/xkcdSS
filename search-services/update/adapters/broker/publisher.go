@@ -12,7 +12,13 @@ import (
 const topic = "xkcd.db.updated"
 
 type Publisher struct {
-	nc *nats.Conn
+	nc NATSConn
+}
+
+type NATSConn interface {
+	Publish(subj string, data []byte) error
+	Flush() error
+	Close()
 }
 
 func NewPublisher(address string) (*Publisher, error) {

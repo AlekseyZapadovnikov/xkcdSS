@@ -1,0 +1,32 @@
+template: testify
+pkgname: mocks
+dir: ./mocks
+filename: "mocks_{{.SrcPackageName}}.go"
+structname: "Mock{{.InterfaceName}}"
+all: false
+force-file-write: true
+formatter: goimports
+log-level: info
+
+packages:
+  yadro.com/course/update/core:
+    interfaces:
+      Updater:
+      DB:
+      Words:
+      Notifier:
+      XKCD:
+  yadro.com/course/update/adapters/xkcd:
+    interfaces:
+      HTTPDoer:
+  yadro.com/course/update/proto/words:
+    config:
+      include-auto-generated: true
+    interfaces:
+      WordsClient:
+  yadro.com/course/update/adapters/broker:
+    interfaces:
+      NATSConn:
+  yadro.com/course/update/adapters/db:
+    interfaces:
+      Queries:

@@ -18,8 +18,13 @@ type Index interface {
 type Consumer struct {
 	log       *slog.Logger
 	topicName string
-	nc        *nats.Conn
+	nc        NATSConn
 	ind       Index
+}
+
+type NATSConn interface {
+	Subscribe(subj string, cb nats.MsgHandler) (*nats.Subscription, error)
+	Drain() error
 }
 
 func NewConsumer(log *slog.Logger, address string, topicName string, ind Index) (*Consumer, error) {

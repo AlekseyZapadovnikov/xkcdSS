@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>xkcd Search</title>
+  <link rel="stylesheet" href="/assets/styles.css">
+  <script defer src="/assets/search.js"></script>
+</head>
+<body>
+  <header class="xkcd-strip">
+    <nav>
+      <a href="https://xkcd.com/archive/">Archive</a>
+      <a href="https://what-if.xkcd.com/">What If?</a>
+      <a href="https://xkcd.com/about/">About</a>
+      <a href="https://c.xkcd.com/random/comic/">Random</a>
+    </nav>
+    <span>A webcomic of romance, sarcasm, math, and language.</span>
+  </header>
+
+  <main class="page">
+    <section class="hero">
+      <div class="stick-logo" aria-hidden="true"><span></span></div>
+      <div>
+        <p class="eyebrow">xkcd Search</p>
+        <h1>Find the panel you remember.</h1>
+        <p class="lede">Search indexed xkcd comic images by phrase, then open the real comic page or image.</p>
+      </div>
+    </section>
+
+    <form class="search-box" id="search-form">
+      <input name="phrase" placeholder="python import antigravity" maxlength="4096" autofocus>
+      <select name="mode" aria-label="Search mode">
+        <option value="search">search</option>
+        <option value="isearch" selected>i-search</option>
+      </select>
+      <input class="limit" name="limit" type="number" min="1" max="50" value="10" aria-label="Result limit">
+      <button type="submit">Search</button>
+    </form>
+
+    <p class="notice error" id="message" hidden></p>
+
+    <div class="section-title">
+      <h2 id="results-title">Recommended reads</h2>
+      <span id="results-count">good demo comics</span>
+    </div>
+    <div class="comic-grid" id="results"></div>
+  </main>
+</body>
+</html>

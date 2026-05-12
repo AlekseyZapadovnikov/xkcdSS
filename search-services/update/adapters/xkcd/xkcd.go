@@ -16,8 +16,12 @@ const adapterOP = "xkcd adapter"
 
 type Client struct {
 	log    *slog.Logger
-	client http.Client
+	client HTTPDoer
 	url    string
+}
+
+type HTTPDoer interface {
+	Do(*http.Request) (*http.Response, error)
 }
 
 func NewClient(url string, timeout time.Duration, log *slog.Logger) (*Client, error) {
@@ -27,7 +31,7 @@ func NewClient(url string, timeout time.Duration, log *slog.Logger) (*Client, er
 
 	localLog := log.With("adapter", adapterOP)
 	return &Client{
-		client: http.Client{Timeout: timeout},
+		client: &http.Client{Timeout: timeout},
 		log:    localLog,
 		url:    url,
 	}, nil

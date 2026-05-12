@@ -1,0 +1,8 @@
+profile: tests/coverage/cover.out
+
+exclude:
+  paths:
+    - .*/mocks/.*
+    - .*mock_.*\.go
+    - .*/adapters/db/sqlc/.*
+    - .*/proto/.*\.pb\.go

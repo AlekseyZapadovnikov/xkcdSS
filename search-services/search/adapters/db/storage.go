@@ -15,7 +15,13 @@ const adapterOP = "DB"
 type DB struct {
 	log     *slog.Logger
 	pool    *pgxpool.Pool
-	queries *sqlc.Queries
+	queries Queries
+}
+
+type Queries interface {
+	Search(context.Context, sqlc.SearchParams) ([]sqlc.SearchRow, error)
+	AllComics(context.Context) ([]sqlc.Comic, error)
+	ComicsByListIDs(context.Context, []int32) ([]sqlc.Comic, error)
 }
 
 func New(log *slog.Logger, address string) (*DB, error) {

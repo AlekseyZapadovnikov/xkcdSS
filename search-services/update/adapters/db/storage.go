@@ -20,9 +20,16 @@ type lastID struct {
 	mu     sync.Mutex
 }
 
+type Queries interface {
+	Add(context.Context, sqlc.AddParams) error
+	Stats(context.Context) (sqlc.StatsRow, error)
+	IDs(context.Context) ([]int, error)
+	Drop(context.Context) error
+}
+
 func (l *lastID) setIfGrater(lastID int) {
 	l.mu.Lock()
-	if l.lastID == lastID {
+	if l.lastID < lastID {
 		l.lastID = lastID
 	}
 	l.mu.Unlock()
@@ -36,7 +43,7 @@ func (l *lastID) get() int {
 
 type DB struct {
 	log     *slog.Logger
-	queries *sqlc.Queries
+	queries Queries
 
 	pgconn       *pgxpool.Pool
 	lastID       lastID

@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>xkcd Search Admin</title>
+  <link rel="stylesheet" href="/admin-assets/admin.css">
+  <script defer src="/admin-assets/admin.js"></script>
+</head>
+<body>
+  <main class="page">
+    <section class="admin-head">
+      <div>
+        <p class="eyebrow">cluster console</p>
+        <h1>Admin</h1>
+      </div>
+    </section>
+
+    <p class="notice error" id="message" hidden></p>
+
+    <form class="panel-form narrow" id="login-form">
+      <label>Name <input name="name" autocomplete="username"></label>
+      <label>Password <input name="password" type="password" autocomplete="current-password"></label>
+      <button type="submit">Log in</button>
+    </form>
+
+    <section class="admin-actions">
+      <button type="button" id="status-button">Refresh status</button>
+      <button type="button" id="update-button">Update index</button>
+      <button class="danger" type="button" id="drop-button">Drop DB</button>
+      <button type="button" id="logout-button">Log out</button>
+    </section>
+
+    <section class="stats-grid" id="stats" hidden>
+      <article><span>Status</span><strong data-field="status"></strong></article>
+      <article><span>Comics</span><strong data-field="comics"></strong></article>
+      <article><span>Words</span><strong data-field="words"></strong></article>
+      <article><span>Unique</span><strong data-field="unique"></strong></article>
+    </section>
+  </main>
+</body>
+</html>

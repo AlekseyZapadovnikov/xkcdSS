@@ -1,0 +1,37 @@
+template: testify
+pkgname: mocks
+dir: ./mocks
+filename: "mocks_{{.SrcPackageName}}.go"
+structname: "Mock{{.InterfaceName}}"
+all: false
+force-file-write: true
+formatter: goimports
+log-level: info
+
+packages:
+  yadro.com/course/search/core:
+    interfaces:
+      DB:
+      Words:
+      IndexStorage:
+  yadro.com/course/search/adapters/grpc:
+    interfaces:
+      SearchPort:
+  yadro.com/course/search/adapters/index:
+    interfaces:
+      DB:
+        config:
+          structname: MockIndexDB
+      Storage:
+  yadro.com/course/search/proto/words:
+    config:
+      include-auto-generated: true
+    interfaces:
+      WordsClient:
+  yadro.com/course/search/adapters/db:
+    interfaces:
+      Queries:
+  yadro.com/course/search/adapters/brocker:
+    interfaces:
+      Index:
+      NATSConn:
