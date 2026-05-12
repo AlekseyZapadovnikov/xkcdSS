@@ -12,7 +12,6 @@ services:
     volumes:
       - ./search-services/api/config.yaml:/config.yaml
     environment:
-      - LOG_LEVEL=info
       - ADMIN_USER=admin
       - ADMIN_PASSWORD=password
       - TOKEN_TTL=2m
@@ -26,6 +25,21 @@ services:
       - words
       - update
       - search
+
+  frontend:
+    image: frontend:latest
+    build:
+      context: search-services
+      dockerfile: Dockerfile.frontend
+    container_name: frontend
+    restart: unless-stopped
+    ports:
+      - 28083:8080
+    environment:
+      - FRONTEND_ADDRESS=:8080
+      - API_BASE_URL=http://api:8080
+    depends_on:
+      - api
 
   words:
     image: words:latest
@@ -53,7 +67,6 @@ services:
     volumes:
       - ./search-services/update/config.yaml:/config.yaml
     environment:
-      - LOG_LEVEL=INFO
       - UPDATE_ADDRESS=:8080
       - DB_ADDRESS=postgres://postgres:password@postgres:5432/postgres?sslmode=disable
       - XKCD_URL=https://xkcd.com
@@ -76,13 +89,13 @@ services:
     container_name: search
     restart: unless-stopped
     ports:
-      - 28083:8080
+      - 28084:8080
+    volumes:
+      - ./search-services/search/config.yaml:/config.yaml
     environment:
-      - LOG_LEVEL=info
       - GRPC_ADDRESS=:8080
       - DB_ADDRESS=postgres://postgres:password@postgres:5432/postgres?sslmode=disable
       - WORDS_ADDRESS=words:8080
-      - INDEX_TTL=24h
       - BROKER_ADDRESS=nats://nats:4222
       - BROKER_TOPIC=xkcd.db.updated
     depends_on:
@@ -134,7 +147,6 @@ services:
 
   nats:
     image: nats
-    container_name: nats
     ports:
       - "4222:4222"
 
