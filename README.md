@@ -6,7 +6,7 @@
 
 Микросервисная поисковая система для комиксов с сайта [xkcd.com](https://xkcd.com), написанная на Go. Система обеспечивает полнотекстовый поиск по комиксам с использованием базы данных и инвертированного индекса, событийно-ориентированное обновление индекса через NATS, а также отдельный frontend-сервис для публичного поиска и администрирования.
 
-Инфраструктура: **PostgreSQL 18** (:5432), **NATS** (:4222), **pgAdmin** (:18888).
+Инфраструктура: **PostgreSQL 18** (:5432), **NATS** (:4222), **pgAdmin** (:18888). Для локального запуска доступны Docker Compose и Kubernetes-манифесты для minikube.
 
 ### Поток данных
 
@@ -20,7 +20,7 @@
 
 ## Микросервисы
 
-### Frontend — web-интерфейс
+### Frontend — web-интерфейс (`:28083` в Docker Compose)
 
 Отдельный Go HTTP-сервис с embedded-статикой. Отдает публичную страницу поиска (`/`), админскую страницу (`/admin`) и статические ресурсы (`/assets/`, `/admin-assets/`). Запросы `/api/*` проксируются в REST API, заданный через `API_BASE_URL`; после успешного `/api/login` токен сохраняется в HttpOnly cookie `api_token` и автоматически передается в API как `Authorization: Token <token>`. Скрипт `/assets/search.js` генерируется динамически: frontend подставляет в него случайные рекомендации xkcd и запрещает кэширование.
 
@@ -123,7 +123,7 @@ eyJhbGciOiJIUzI1NiIs...
 - [Podman](https://podman.io/) или [Docker](https://www.docker.com/)
 - Make
 
-### Запуск
+### Запуск через Docker Compose
 
 ```bash
 # Запустить все сервисы
@@ -136,16 +136,71 @@ make down
 make test
 ```
 
-После запуска API доступен на `http://localhost:28080`.
+После запуска API доступен на `http://localhost:28080`, web-интерфейс — на `http://localhost:28083`, админская страница — на `http://localhost:28083/admin`.
 
-Frontend можно запустить локально поверх поднятого кластера:
+Frontend можно запустить локально поверх поднятого Docker Compose окружения:
 
 ```bash
 cd search-services/frontend
-FRONTEND_ADDRESS=:28084 API_BASE_URL=http://localhost:28080 go run .
+FRONTEND_ADDRESS=:28085 API_BASE_URL=http://localhost:28080 go run .
 ```
 
-После этого web-интерфейс доступен на `http://localhost:28084`, админская страница — на `http://localhost:28084/admin`.
+После этого web-интерфейс доступен на `http://localhost:28085`, админская страница — на `http://localhost:28085/admin`.
+
+### Запуск в Kubernetes через minikube
+
+Манифесты находятся в `deploy/base` и разворачивают namespace `xkcdss`: PostgreSQL, NATS, `words`, `update`, `search`, `api` и `frontend`. Конфигурация передается через `ConfigMap` и `Secret`, без монтирования локальных `config.yaml`.
+
+Требования:
+
+- minikube
+- kubectl
+- Docker
+
+Соберите dev-образы прямо в Docker daemon minikube, потому что Kubernetes использует локальные теги `*:dev` с `imagePullPolicy: IfNotPresent`:
+
+```bash
+eval "$(minikube -p minikube docker-env)"
+
+docker build -t api:dev -f search-services/Dockerfile.api search-services
+docker build -t frontend:dev -f search-services/Dockerfile.frontend search-services
+docker build -t words:dev -f search-services/Dockerfile.words search-services
+docker build -t update:dev -f search-services/Dockerfile.update search-services
+docker build -t search:dev -f search-services/Dockerfile.search search-services
+```
+
+Примените манифесты и дождитесь готовности сервисов:
+
+```bash
+kubectl apply -k deploy/base
+
+kubectl rollout status deployment/words -n xkcdss
+kubectl rollout status deployment/update -n xkcdss
+kubectl rollout status deployment/search -n xkcdss
+kubectl rollout status deployment/api -n xkcdss
+kubectl rollout status deployment/frontend -n xkcdss
+
+kubectl get pods -n xkcdss
+```
+
+Frontend выставлен наружу через сервис `frontend`. В minikube получить URL можно так:
+
+```bash
+minikube service frontend -n xkcdss --url
+```
+
+API внутри кластера доступен как `http://api:8080`. Для прямого доступа с хоста можно открыть port-forward:
+
+```bash
+kubectl port-forward svc/api -n xkcdss 28080:8080
+```
+
+Если после изменения кода pod запускает старую версию образа, пересоберите нужный образ в Docker daemon minikube с `--no-cache` и перезапустите deployment:
+
+```bash
+docker build --no-cache -t update:dev -f search-services/Dockerfile.update search-services
+kubectl rollout restart deployment/update -n xkcdss
+```
 
 ### Другие команды
 
@@ -184,6 +239,7 @@ xkcdSS/
 │   ├── words/        # Нормализация текста (snowball-стемминг)
 │   ├── update/       # Загрузчик комиксов (xkcd-клиент, sqlc, NATS, gRPC к words)
 │   └── search/       # Поиск (sqlc, in-memory индекс, NATS-подписка)
+├── deploy/base/      # Kubernetes-манифесты для minikube
 ├── tests/            # Интеграционные тесты
 ├── compose.yaml      # Конфигурация контейнеров
 └── Makefile          # Команды сборки, запуска, тестирования

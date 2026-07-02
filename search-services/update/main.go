@@ -28,10 +28,9 @@ func main() {
 
 	// config
 	var configPath string
-	flag.StringVar(&configPath, "config", "config.yaml", "server configuration file")
+	flag.StringVar(&configPath, "config", "", "server configuration file")
 	flag.Parse()
 	cfg := config.MustLoad(configPath)
-
 	// logger
 	log := mustMakeLogger(cfg.LogLevel)
 

@@ -1,0 +1,8 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: xkcd-config
+data:
+  LOG_LEVEL: INFO
+  BROKER_TOPIC: xkcd.db.updated
+  XKCD_URL: https://xkcd.com
