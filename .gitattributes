@@ -1,11 +1,16 @@
-# Не учитывать frontend static assets в языковой статистике GitHub
-search-services/frontend/internal/view/static/** linguist-vendored
+# GitHub Linguist language stats fixes
 
-# Не учитывать coverage / generated test artifacts
+# Generated coverage reports
+cover.html linguist-generated
+**/cover.html linguist-generated
 tests/coverage/** linguist-generated
-**/coverage.out linguist-generated
-**/cover.out linguist-generated
-**/cover.raw.out linguist-generated
+**/coverage/** linguist-generated
+**/*.out linguist-generated
 
-# Не учитывать vendored зависимости тестов
+# Vendored/test dependencies
 tests/vendor/** linguist-vendored
+**/vendor/** linguist-vendored
+
+# Frontend static assets are part of the UI, but should not dominate
+# the repository language statistics.
+search-services/frontend/internal/view/static/** linguist-vendored
